@@ -3,14 +3,13 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Dexter Farm</title>
-    <!-- Remplacer dexfrarmngc.store par le domaine HTTPS du VPS -->
     <meta name="reviews-api" content="https://dexfrarmngc.store/api/reviews">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <meta name="theme-color" content="#050505">
     <style>
       :root {
             /* Palette de couleurs */
@@ -883,7 +882,6 @@
         .contact-link.snapchat svg { stroke: black !important; }
         .contact-link.signal { background: linear-gradient(45deg, #3A9EFD 0%, #002860 100%); }
         .contact-link.whatsapp { background: linear-gradient(45deg, #27ff78 0%, #0a7d00 100%); }
-        .contact-link.telegram { background: linear-gradient(45deg, #2a67ee 0%, #16e6d5 100%); color: black !important; }
         .contact-link.secours { background: linear-gradient(45deg, #00d2ff 0%, #3a7bd5 100%); color: black !important; }
         .contact-link.potato { background: linear-gradient(45deg, #ac2602 0%, #f16101 100%); }
         .contact-link.instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); color: black !important; }
@@ -1134,6 +1132,25 @@
         .review-card p { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
         .review-card time { font-size: .75rem; color: #aaa; }
         #review-more[hidden] { display: none; }
+        /* Rendu web et solutions de repli pendant la copie des anciens médias. */
+        body {padding-bottom: max(45px, env(safe-area-inset-bottom)); overflow-x:hidden}
+        .missing-category { width:95%; min-height:130px; height:23vh; display:grid; place-items:center;
+            margin:auto; border-radius:20px; background:radial-gradient(ellipse at 75% 110%,#47582170,transparent 70%),#151714;
+            border:1px solid #536631; font-size:clamp(18px,4vw,27px); font-weight:bold; letter-spacing:.03em; text-align:center; }
+        .fallback-mark {display:inline-grid; place-items:center; aspect-ratio:1; font:bold italic 32px Arial;
+            background:#10110d;color:var(--accent-color);border-radius:20%;height:78px;letter-spacing:-.08em}
+        .accordion-header.text-only {align-items:center;justify-content:space-between;padding-left:14px}
+        .accordion-header.text-only span {display:block;color:white!important}
+        .product-card,.product-details,.cart-item,.cart-item .item-details {min-width:0;overflow-wrap:anywhere}
+        .product-card .name {height:auto;min-height:6vh}
+        #review-website[hidden] {display:none!important}
+        @media(min-width:740px) {
+           .page:not(#page-loader),.bottom-nav {max-width:790px;margin-inline:auto}
+           .bottom-nav {justify-content:center; gap:30px}
+           .category-card img {height:auto;aspect-ratio:16/9;object-fit:contain}
+           .product-card img {height:210px}
+           .page.active:not(#page-loader) {background:#08080899}
+        }
     </style>
 </head>
 
@@ -1273,10 +1290,6 @@
                 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                 <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
             </symbol>
-            <symbol id="icon-telegram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 2 L11 13 L2 9 L22 2 Z M22 2 L15 22 L11 13 L2 9 L22 2 Z"></path>
-            </symbol>
             <symbol id="icon-whatsapp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round">
                 <path
@@ -1379,7 +1392,7 @@
             <button class="close-button">×</button>
         </div>
         <div class="page-content">
-            <video class="product-video" poster="https://placehold.co/400x711/000000/ffffff?text=Video"
+            <video class="product-video"
                 controls></video>
             <div id="product-details-content" class="product-details">
             </div>
@@ -1456,7 +1469,7 @@
             <p class="confirmation-instructions">
                 Cliquez pour copier votre commande, puis contactez-nous :
             </p>
-            <button id="confirm-order-button" class="secondary-action-btn telegram-button" disabled>
+            <button id="confirm-order-button" class="secondary-action-btn" disabled>
                 <span></span>
             </button>
         </div>
@@ -1474,6 +1487,7 @@
             </section>
             <form id="review-form" class="review-panel">
                 <h3>✍️ Laisser un avis</h3>
+                <input type="text" name="website" id="review-website" hidden autocomplete="off" tabindex="-1" aria-hidden="true">
                 <label for="review-nickname">Pseudo public (facultatif)</label>
                 <input id="review-nickname" maxlength="40" placeholder="Anonyme" autocomplete="off">
                 <fieldset class="review-rating">
@@ -1489,7 +1503,7 @@
                 </fieldset>
                 <label for="review-body">Votre commentaire</label>
                 <textarea id="review-body" rows="4" minlength="5" maxlength="1000" required placeholder="Racontez votre expérience…"></textarea>
-                <p class="review-note">Votre pseudo, note et commentaire seront publics après modération. Ne partagez pas de données personnelles.</p>
+                <p class="review-note">Votre pseudo, note et commentaire seront publics après modération. Ne partagez pas de données personnelles. Un envoi par navigateur toutes les 24 h.</p>
                 <button type="submit" id="review-submit" class="review-primary">Envoyer mon avis</button>
                 <p id="review-form-status" role="status" aria-live="polite"></p>
             </form>
@@ -1572,7 +1586,7 @@
 </div>
 
     <div id="notification-toast"></div>
-    <script src="script.js?v=avis-1"></script>
+    <script src="script.js?v=github-3"></script>
 </body>
 
 </html>

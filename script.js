@@ -1,11 +1,54 @@
 // Attend que le DOM soit entièrement chargé pour exécuter le script
 document.addEventListener("DOMContentLoaded", function () {
-  const tg = window.Telegram.WebApp;
-  tg.ready();
-  tg.expand();
-  tg.setHeaderColor("#111111");
-  tg.setBackgroundColor("#050505");
+  const publicApi = document.querySelector('meta[name="reviews-api"]').content.trim();
+  function openAdmin(){
+    if (location.hash !== '#admin') return false;
+    const root=new URL('./',location.href);
+    location.replace(publicApi+'?admin#'+encodeURIComponent(root.href));
+    return true;
+  }
+  if(openAdmin())return;
+  window.addEventListener('hashchange', openAdmin);
+  // Les médias d’origine gardent leurs noms relatifs au dossier GitHub.
+  function publicMedia(path) {
+    return path && path.startsWith('/medias/') ? publicApi + '?r=fichier&f=' + encodeURIComponent(path.slice(8)) : path;
+  }
+  function reviewVisitor(){
+    const key='df:avis:'+location.pathname;
+    const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
+    try {
+      const old=JSON.parse(localStorage.getItem(key)||'null');
+      if (old && old.end > Date.now() && /^[0-9a-f]{48}$/.test(old.id)) return old.id;
+    } catch {}
+    const id=random();
+    try { localStorage.setItem(key,JSON.stringify({id,end:Date.now()+86400000})); } catch {}
+    return id;
+  }
+  // Compatible navigateur sur ordinateur et mobile.
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, ch =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 
+  function missingMedia(img) {
+    if (!(img instanceof HTMLImageElement) || !img.isConnected) return;
+    if (img.closest(".category-card")) {
+      const label = document.createElement('span');
+      label.className = 'missing-category';
+      label.textContent = img.alt;
+      img.replaceWith(label);
+    } else if (img.classList.contains('home-logo') || img.classList.contains('contact-logo') || img.closest('#page-loader')) {
+      const mark=document.createElement('span');
+      mark.className=img.className+' fallback-mark';
+      mark.textContent='DF';
+      img.replaceWith(mark);
+    } else {
+      img.closest('.accordion-header')?.classList.add('text-only');
+      img.closest('.gallery-item')?.remove();
+      img.remove();
+    }
+  }
+  document.addEventListener("error", event => missingMedia(event.target), true);
+  document.querySelectorAll('img').forEach(img=>{ if(img.complete && !img.naturalWidth) missingMedia(img); });
+  document.querySelector(".bottom-nav").inert=true;
   const progressBar = document.getElementById("myBar");
   const loader = document.getElementById("page-loader");
 
@@ -45,6 +88,7 @@ if (promoPopupClose) {
       setTimeout(() => {
     loader.style.display = "none";
     loader.classList.remove("active");
+    document.querySelector(".bottom-nav").inert=false;
 
     // Affiche la page Home
     document.getElementById("page-home").classList.add("active");
@@ -90,891 +134,7 @@ if (promoPopupClose) {
     },
   ];
 
-  // --- DONNÉES DE L'APPLICATION (DEXTER FARM) ---
-  
-  // --- CATALOGUE DEXTER FARM : PRODUITS ---
-  const appData = [
-     {
-      id: "🇪🇸SPAIN WEED🇪🇸",
-      name: "🇪🇸SPAIN WEED🇪🇸",
-      type: "🇪🇸SPAIN WEED🇪🇸",
-      quality: "🇪🇸SPAIN WEED🇪🇸",
-      image: "CategCaliS.png", // Ton image de catégorie Weed
-
-      products: [
-         {
-          id: "AMNESIA HAZE🌱🌱",
-          flag: "🇪🇸",
-          name: "AMNESIA HAZE🌱🌱",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇪🇸SPAIN WEED🇪🇸",
-          image: "ProductAHS.jpg",
-          video: "VideoAHS.mp4",
-          description: `TYPE : TOP QUALITY🥇
-
-Odeur : citronnée, terreuse, florale et légèrement épicée.
-
-Goût : agrumes et notes boisées.
-
-Effets : euphorie, sensation d’énergie et parfois relaxation physique.`,
-          tarifs: [
-            { weight: "5g", price: 40.0 },
-            { weight: "10g", price: 60.0 },
-            { weight: "25g", price: 110.0 },
-            { weight: "50g", price: 210.0 },
-            { weight: "100g", price: 400.0 },
-          ],
-        },
-      ],
-    },
-    {
-      id: "VAPES",
-      name: "💨 VAPES",
-      type: "VAPES",
-      quality: "💨 VAPES",
-      image: "CategVape.png",
-
-      products: [
-         {
-          id: "🇺🇸VAPES CALI🇺🇸",
-          flag: "🇺🇸",
-          name: "🇺🇸VAPES CALI🇺🇸",
-          farm: "KOMA VAPES🇺🇸",
-          promoEligible: true,
-          type: "Hash",
-          image: "ProductVC.jpg",
-          images:[ "ProductVC.jpg","ProductVC2.jpg"],
-          video: "VideoVC.mp4",
-          description: `THC : 92%📈
-
-STRAIN : 
-KEY LIME PIE🍋‍🟩
-LONDON CAKE🍰
-CANDY RAIN🍭
-TOAD VENOM🕷️
-GELATO 33🍨
-
-TYPE : OIL NATURAL🏆`,
-          tarifs: [
-            { weight: "1 vapes", price: 70.0 },
-            { weight: "3 vapes", price: 140.0 },
-            { weight: "5 vapes", price: 230.0 },
-            { weight: "10 vapes", price: 400.0 },
-
-          ],
-        },
-      
-      ],
-    },
-    /*  {
-      id: "PIATELA",
-      name: "🍨 PIATELA",
-      type: "Piatela",
-      quality: "🍨 Piatela",
-      image: "CategPiat.png",
-
-      products: [
-      
-      ],
-    }, */
-    {
-      id: "MOUSSEUX",
-      name: "🍫 MOUSSEUX",
-      type: "Mousseux",
-      quality: "🍫 Mousseux",
-      image: "CategJaune.png",
-
-      products: [
-        {
-          id: "SUB ZERO🥷",
-          flag: "🇲🇦",
-          name: "SUB ZERO🥷",
-          farm: "STICKY FINGERS🇲🇦",
-          promoEligible: true,
-          type: "Hash",
-          image: "ProductSBZ.jpg",
-          video: "VideoSBZ.mp4",
-          videos: ["VideoSBZ2.mp4"],
-          description: `🇲🇦JAUNE STICKY FINGERS🇲🇦
-
-TYPE : NOUVELLE RÉCOLTE FOUDRE DE TERRAIN ⚡️
-
-STRAIN : SUB ZERO🥷
-SUPERBOOF & OREOZ🍪
-
-Odeur : chocolat, biscuit, vanille, crème et diesel.
-
-Goût : notes de d’agrumes et crème a la vanille. 
-
-Effets : relaxation physique, détente mentale et euphorie.
-
-NOUS AVONS LE PLAISIR DE VOUS PRÉSENTÉ UN JAUNE D’EXCEPTION LA TEAM UNE BOMBE POUR LES TERRAIN ET POUR LES AMOUREUX DE MOUSSEUX💛
-
-POUR LES FÊTES NOUS AVONS DÉCIDÉ AVEC LES ÉQUIPES DE VOUS FAIRE DES PRIX DÉFIANT VRAIMENT TOUTE CONCURRENCE C’EST CADEAUX💝`,
-          tarifs: [
-            { weight: "10g", price: 50.0 },
-            { weight: "25g", price: 70.0 },
-            { weight: "50g", price: 110.0 },
-            { weight: "100g", price: 220.0 },
-            { weight: "500g", price: 950.0 },
-            { weight: "1Kg", price: 1900.0 },
-
-          ],
-        },
-        {
-          id: "🇲🇦JAUNE ROYAL MOUSSE🇲🇦",
-          flag: "🇲🇦",
-          name: "🇲🇦JAUNE ROYAL MOUSSE🇲🇦",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "Hash",
-          image: "ProductJRC.jpg",
-          video: "VideoJRC.mp4",
-          videos: ["VideoJRC1.mp4"],
-          description: `🇲🇦JAUNE ROYAL MOUSSE🇲🇦
-
-TYPE : NOUVELLE RÉCOLTE FOUDRE⚡️
-
-Odeur : terreuse, végétale et résineuse.
-
-Goût : notes boisées, épicées et légèrement herbacées.
-
-Effets : relaxation physique, détente mentale et euphorie.
-
-PRIX MAGIQUE LA FAMILLE QUALITÉ AU DESSUS DE LA CONCU ON SE MOQUE PAS DE VOUS A DONNER DES PRIX EXORBITANT ON SAIT QUE C’EST DUR POUR TOUT LE MONDE DANS LA FRANCE A MACRON🤣🔥🔥🔥`,
-          tarifs: [
-            { weight: "10g", price: 50.0 },
-            { weight: "25g", price: 80.0 },
-            { weight: "50g", price: 120.0 },
-            { weight: "100g", price: 230.0 },
-            { weight: "500g", price: 1000.0 },
-            { weight: "1Kg", price: 1950.0 },
-
-          ],
-        },
-        {
-          id: "🇲🇦JAUNE CANNA CLUB🇲🇦",
-          flag: "🇲🇦",
-          name: "🇲🇦JAUNE CANNA CLUB🇲🇦",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "Hash",
-          image: "ProductJCC.jpg",
-          video: "VideoJCC.mp4",
-          videos: ["VideoJCC1.mp4"],
-          description: `🇲🇦JAUNE CANNA CLUB🇲🇦
-
-TYPE : MOUSSEUX TERRAIN🔥
-
-Odeur : terreuse, végétale et résineuse.
-
-Goût : notes boisées, épicées et légèrement herbacées.
-
-Effets : relaxation physique, détente mentale et euphorie.
-
-PRIX FOLIE EXTINCTION DE LA CONCURRENCE🔥🔥🔥`,
-          tarifs: [
-            { weight: "10g", price: 50.0 },
-            { weight: "25g", price: 90.0 },
-            { weight: "50g", price: 130.0 },
-            { weight: "100g", price: 240.0 },
-
-          ],
-        },
-       /*  {
-          id: "LEMON CHERRY GELATO🍋🍒",
-          flag: "🇺🇸",
-          name: "LEMON CHERRY GELATO🍋🍒",
-          farm: "🇺🇸CALI MOUSSE 2026🇺🇸",
-          promoEligible: true,
-          type: "Hash",
-          image: "ProductLMC.jpg",
-          video: "VideoLMC.mp4",
-          description: "",
-          tarifs: [
-            { weight: "10g", price: 60.0 },
-            { weight: "25g", price: 100.0 },
-            { weight: "50g", price: 160.0 },
-            { weight: "100g", price: 280.0 },
-
-          ],
-        }, */
-        /* {
-          id: "🇺🇸JAUNE MOUSSEUX🇺🇸",
-          flag: "🇺🇸",
-          name: "🇺🇸JAUNE MOUSSEUX🇺🇸",
-          farm: "🇺🇸CALI MOUSSE 2026🇺🇸",
-          promoEligible: true,
-          type: "Hash",
-          image: "ProductCM.jpg",
-          video: "VideoCM.mp4",
-          description: "",
-          tarifs: [
-            { weight: "10g", price: 60.0 },
-            { weight: "25g", price: 100.0 },
-            { weight: "50g", price: 160.0 },
-            { weight: "100g", price: 300.0 },
-
-          ],
-        }, */
-       /*  {
-          id: "🇲🇦JAUNE MOUSSEUX🇲🇦",
-          flag: "🇲🇦",
-          name: "🇲🇦JAUNE MOUSSEUX🇲🇦",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "Hash",
-          image: "ProductJM.jpg",
-          video: "VideoJM.mp4",
-          description: "",
-          tarifs: [
-            { weight: "10g", price: 50.0 },
-            { weight: "25g", price: 100.0 },
-            { weight: "50g", price: 150.0 },
-            { weight: "100g", price: 280.0 },
-
-          ],
-        }, */
-      ],
-    },
-    {
-      id: "STATIC",
-      name: "⚡️ STATIC",
-      type: "Static",
-      quality: "⚡️ Static",
-      image: "CategStatic.png",
-
-      products: [
-      {
-          id: "HONEY KUSH🍯",
-          flag: "🇲🇦",
-          name: "HONEY KUSH🍯",
-          farm: "🇲🇦STATIC PLASMA🇲🇦",
-          promoEligible: true,
-          type: "⚡️ Static",
-          image: "ProductHNK.jpg",
-          video: "VideoHNK.mp4",
-          description: `TYPE : PRENIUM 92 FARMS🥇
-
-⚠️PRIX DE DINGUE !!!🔥
-
-Profil : miel, sucre, notes boisées et terreuses.
-
-Effets : relaxation corporelle, euphorie.`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 140.0 },
-            { weight: "50g", price: 260.0 },
-            { weight: "100g", price: 500.0 },
-          ],
-        },
-      {
-          id: "BUBBLES🍭",
-          flag: "🇲🇦",
-          name: "BUBBLES🍭",
-          farm: "🇲🇦STATIC PLASMA🇲🇦",
-          promoEligible: true,
-          type: "⚡️ Static",
-          image: "ProductBBB.jpg",
-          video: "VideoBBB.mp4",
-          description: `TYPE : PRENIUM JACOB FARMS🔥
-
-⚠️PRIX IMBATTABLE !!!
-
-Odeur : profil supposé fruité, sucré et résineux.
-
-Goût : notes de bonbons sucrés. 
-
-Effets : euphorie, relaxation corporelle et détente mentale.`,
-          tarifs: [
-            { weight: "5g", price: 60.0 },
-            { weight: "10g", price: 110.0 },
-            { weight: "25g", price: 170.0 },
-            { weight: "50g", price: 330.0 },
-            { weight: "100g", price: 650.0 },
-          ],
-        },
-      {
-          id: "BLUCCI🫐",
-          flag: "🇲🇦",
-          name: "BLUCCI🫐",
-          farm: "🇲🇦STATIC PLASMA🇲🇦",
-          promoEligible: true,
-          type: "⚡️ Static",
-          image: "ProductBII.png",
-          video: "VideoBII.mp4",
-          description: " 🇲🇦STATIC PLASMA🇲🇦– CATÉGORIE : PRENIUM💎",
-          tarifs: [
-            { weight: "5g", price: 80.0 },
-            { weight: "10g", price: 150.0 },
-            { weight: "25g", price: 280.0 },
-            { weight: "50g", price: 450.0 },
-          ],
-        },
-      {
-          id: "IPANEMA🍍",
-          flag: "🇲🇦",
-          name: "IPANEMA🍍",
-          farm: "🇲🇦STATIC PLASMA🇲🇦",
-          promoEligible: true,
-          type: "⚡️ Static",
-          image: "ProductIP.jpg",
-          video: "VideoIP.mp4",
-          description: " 🇲🇦STATIC PLASMA🇲🇦– CATÉGORIE : PRENIUM💎",
-          tarifs: [
-            { weight: "5g", price: 80.0 },
-            { weight: "10g", price: 150.0 },
-            { weight: "25g", price: 280.0 },
-            { weight: "50g", price: 450.0 },
-          ],
-        },
-      {
-          id: "GOLD 24K🏆",
-          flag: "🇲🇦",
-          name: "GOLD 24K🏆",
-          farm: "🇲🇦STATIC PLASMA🇲🇦",
-          promoEligible: true,
-          type: "⚡️ Static",
-          image: "Product24.jpg",
-          video: "Video24.mp4",
-          description: " 🇲🇦STATIC PLASMA🇲🇦– CATÉGORIE : PRENIUM💎",
-          tarifs: [
-            { weight: "5g", price: 80.0 },
-            { weight: "10g", price: 150.0 },
-            { weight: "25g", price: 280.0 },
-            { weight: "50g", price: 450.0 },
-          ],
-        },
-      {
-          id: "ORANGE CANDY🍊",
-          flag: "🇲🇦",
-          name: "ORANGE CANDY🍊",
-          farm: "🇲🇦STATIC PLASMA🇲🇦",
-          promoEligible: true,
-          type: "⚡️ Static",
-          image: "ProductOC.jpg",
-          video: "VideoOC.mp4",
-          description: " 🇲🇦STATIC PLASMA🇲🇦– CATÉGORIE : PRENIUM💎",
-          tarifs: [
-            { weight: "5g", price: 80.0 },
-            { weight: "10g", price: 150.0 },
-            { weight: "25g", price: 280.0 },
-            { weight: "50g", price: 450.0 },
-          ],
-        },
-      {
-          id: "LIMOSA🍋",
-          flag: "🇲🇦",
-          name: "LIMOSA🍋",
-          farm: "🇲🇦STATIC PLASMA🇲🇦",
-          promoEligible: true,
-          type: "⚡️ Static",
-          image: "ProductL.jpg",
-          video: "VideoL.mp4",
-          description: " 🇲🇦STATIC PLASMA🇲🇦– CATÉGORIE : PRENIUM💎",
-          tarifs: [
-            { weight: "5g", price: 80.0 },
-            { weight: "10g", price: 150.0 },
-            { weight: "25g", price: 280.0 },
-            { weight: "50g", price: 450.0 },
-          ],
-        },
-  
-      ],
-    },
-    {
-      id: "FILTRE",
-      name: "🔬 FILTRE",
-      type: "Filtre",
-      quality: "🔬 Filtre",
-      image: "CategFiltrer.png",
-
-      products: [
-         {
-          id: "SHERBET🍓🍋‍🟩",
-          flag: "🇲🇦",
-          name: "SHERBET🍓🍋‍🟩",
-          farm: "ISSAGUEN FARM🈲",
-          promoEligible: true,
-          type: "Filtre/Dry",
-          image: "ProductSHB.jpg",
-          video: "VideoSHB.mp4",
-          description:`🇲🇦FILTRÉ 73U SAHARA🇲🇦 \n TYPE : ISSAGUEN FARM🈲
-
-⚠️PRIX POUR VOUS LA FAMILLE C’EST CADEAUX !!!🔥
-
-Arômes : fruits rouges, agrumes, bonbon et crème sucrée.
-
-Effets : euphorie, détente corporelle et relaxation.`,
-          tarifs: [
-            { weight: "5g", price: 40.0 },
-            { weight: "10g", price: 70.0 },
-            { weight: "25g", price: 110.0 },
-            { weight: "50g", price: 200.0 },
-            { weight: "100g", price: 380.0 },
-          ],
-        },
-         {
-          id: "GELATO🍨",
-          flag: "🇲🇦",
-          name: "GELATO🍨",
-          farm: "ISSAGUEN FARM🈲",
-          promoEligible: true,
-          type: "Filtre/Dry",
-          image: "ProductIF.jpg",
-          video: "VideoIF.mp4",
-          description:`🇲🇦FILTRÉ 73U ICE CREAM CALE🇲🇦 \n TYPE : ISSAGUEN FARM🈲
-
-⚠️PRIX POUR VOUS LA FAMILLE C’EST CADEAUX !!!🔥
-
-Arômes : vanille, crème sucrée, fruits et notes terreuses.
-
-Goût : gourmand, crémeux, légèrement fruité.
-
-Effets : euphorie, détente corporelle et relaxation mentale.`,
-          tarifs: [
-            { weight: "5g", price: 40.0 },
-            { weight: "10g", price: 70.0 },
-            { weight: "25g", price: 110.0 },
-            { weight: "50g", price: 200.0 },
-            { weight: "100g", price: 380.0 },
-          ],
-        },
-        /* 
-         {
-          id: "CHERRY BERRY🍒",
-          flag: "🇲🇦",
-          name: "CHERRY BERRY🍒",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "Filtre/Dry",
-          image: "ProductCB.jpg",
-          video: "VideoCB.mp4",
-          description:"73U PRENIUM💎 ",
-          tarifs: [
-            { weight: "5g", price: 60.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 130.0 },
-            { weight: "50g", price: 230.0 },
-            { weight: "100g", price: 450.0 },
-          ],
-        },
-         {
-          id: "FULL GAS⛽️",
-          flag: "🇲🇦",
-          name: "FULL GAS⛽️",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "Filtre/Dry",
-          image: "ProductFG.jpg",
-          video: "VideoFG.mp4",
-          description:"130U-73U PRENIUM💎 ",
-          tarifs: [
-            { weight: "5g", price: 60.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 130.0 },
-            { weight: "50g", price: 230.0 },
-            { weight: "100g", price: 450.0 },
-          ],
-        },
-       */],
-    },
-    {
-      id: "FROZEN",
-      name: "🧊 FROZEN",
-      type: "Frozen",
-      quality: "🧊 Frozen",
-      image: "CategFrozen.png",
-
-      products: [
-{
-          id: "GARLOTTI🪷",
-          flag: "🇺🇸",
-          name: "GARLOTTI🪷 ",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🧊 Frozen",
-          image: "ProductGT.jpg",
-          video: "VideoGT.mp4",
-          description: `🇲🇦FRESH FROZEN🇲🇦`,
-          tarifs: [
-            { weight: "5g", price: 60.0 },
-            { weight: "10g", price: 100.0 },
-            { weight: "25g", price: 200.0 },
-            { weight: "50g", price: 350.0 },
-          ],
-        },
-      ],
-    },
-    {
-      id: "CALI_US",
-      name: "🇺🇸 CALI US",
-      type: "Cali US",
-      quality: "🇺🇸 Cali US",
-      image: "CategCaliU.png",
-
-      products: [
-         {
-          id: "ROYAL CROWN🫐🍇",
-          flag: "🇺🇸",
-          name: "ROYAL CROWN🫐🍇",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇺🇸 Cali US",
-          image: "ProductRLC.jpg",
-          video: "VideoRLC.mp4",
-          description: `TYPE : TOP SHELF PRENIUM🏆
-
-Goût : sucré, crémeux , note de myrtilles et de raisins.
-
-Effets : euphorie, relaxation physique et mentale.
-
-CHOISIT AVEC SOIN LA TEAM DU FEU COMME D’HABITUDE🔥`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 170.0 },
-            { weight: "50g", price: 300.0 },
-            { weight: "100g", price: 570.0 },
-          ],
-        },
-         {
-          id: "SOUR CHERRY🍒🍬",
-          flag: "🇺🇸",
-          name: "SOUR CHERRY🍒🍬",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇺🇸 Cali US",
-          image: "ProductSRD.jpg",
-          video: "VideoSRD.mp4",
-          description: `TYPE : TOP SHELF PRENIUM🏆
-
-Goût : cerise acidulée, fruits rouges, bonbon sucré.
-
-Odeur : fruitée, terreuse, avec des notes de carburant (gassy).
-
-Effets : euphorie, détente physique, sensation de bien-être.
-
-UNE BOMBE ATOMIQUE LA TEAM🔥`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 170.0 },
-            { weight: "50g", price: 300.0 },
-            { weight: "100g", price: 570.0 },
-          ],
-        },
-         {
-          id: "CHERRY GELATO🍒",
-          flag: "🇺🇸",
-          name: "CHERRY GELATO🍒 ",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇺🇸 Cali US",
-          image: "ProductCGO.jpg",
-          video: "VideoCGO.mp4",
-          description: `TOP SHELF PRENIUM🏆 
-Goût : cerise, fruits rouges, notes crémeuses et légèrement terreuses.
-
-Odeur : fruitée, sucrée, parfois légèrement gazeuse.
-
-Effets : euphorie, relaxation physique, sensation de bien-être.`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 170.0 },
-            { weight: "50g", price: 300.0 },
-            { weight: "100g", price: 570.0 },
-          ],
-        },
-         {
-          id: "COTTON CANDY RUNTZ🍭",
-          flag: "🇺🇸",
-          name: "COTTON CANDY RUNTZ🍭 ",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇺🇸 Cali US",
-          image: "ProductCGO.jpg",
-          video: "VideoCGO.mp4",
-          description: `TOP SHELF PRENIUM🏆 
-Goût : sucré, barbe à papa, bonbon et fruits.
-
-Odeur : fruitée, crémeuse, parfois légèrement terreuse.
-
-Effets : euphorie, relaxation corporelle et sensation de bien-être.`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 170.0 },
-            { weight: "50g", price: 300.0 },
-            { weight: "100g", price: 570.0 },
-          ],
-        },
-         {
-          id: "COTTON CANDY RUNTZ🍭",
-          flag: "🇺🇸",
-          name: "COTTON CANDY RUNTZ🍭 ",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇺🇸 Cali US",
-          image: "ProductCCR.jpg",
-          video: "VideoCCR.mp4",
-          description: `TOP SHELF PRENIUM🏆`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 170.0 },
-            { weight: "50g", price: 300.0 },
-            { weight: "100g", price: 570.0 },
-          ],
-        },
-         {
-          id: "SUPER BOOF🍒🍪",
-          flag: "🇺🇸",
-          name: "SUPER BOOF🍒🍪 ",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇺🇸 Cali US",
-          image: "ProductSB.jpg",
-          video: "VideoSB.mp4",
-          description: `TOP SHELF PRENIUM🏆`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 170.0 },
-            { weight: "50g", price: 300.0 },
-            { weight: "100g", price: 570.0 },
-          ],
-        },
-         {
-          id: "WHITE GUMMY🍬",
-          flag: "🇺🇸",
-          name: "WHITE GUMMY🍬 ",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇺🇸 Cali US",
-          image: "ProductWG.jpg",
-          video: "VideoWG.mp4",
-          description: `TOP SHELF PRENIUM🏆`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 170.0 },
-            { weight: "50g", price: 300.0 },
-            { weight: "100g", price: 570.0 },
-          ],
-        },
-         {
-          id: "BLUE LOBSTER🦞",
-          flag: "🇺🇸",
-          name: "BLUE LOBSTER🦞 ",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇺🇸 Cali US",
-          image: "ProductBLU.jpg",
-          video: "VideoBLU.mp4",
-          description: `TOP SHELF PRENIUM🏆`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 170.0 },
-            { weight: "50g", price: 300.0 },
-            { weight: "100g", price: 570.0 },
-          ],
-        },
-         {
-          id: "PURE MICHIGAN🧁",
-          flag: "🇺🇸",
-          name: "PURE MICHIGAN🧁 ",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇺🇸 Cali US",
-          image: "ProductPM.jpg",
-          video: "VideoPM.mp4",
-          description: `TOP SHELF PRENIUM🏆`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 170.0 },
-            { weight: "50g", price: 300.0 },
-            { weight: "100g", price: 570.0 },
-          ],
-        },
-         {
-          id: "BLUEBERRY SORBET🍦",
-          flag: "🇺🇸",
-          name: "BLUEBERRY SORBET🍦 ",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇺🇸 Cali US",
-          image: "ProductBBS.jpg",
-          video: "VideoBBS.mp4",
-          description: `MEED SHELF PRENIUM🏆`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 150.0 },
-            { weight: "50g", price: 280.0 },
-            { weight: "100g", price: 550.0 },
-          ],
-        },
-         {
-          id: "BLUEBERRY BUBBLEGUM🍬",
-          flag: "🇺🇸",
-          name: "BLUEBERRY BUBBLEGUM🍬 ",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇺🇸 Cali US",
-          image: "ProductBBG.jpg",
-          video: "VideoBBG.mp4",
-          description: `MEED SHELF PRENIUM🏆`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 150.0 },
-            { weight: "50g", price: 280.0 },
-            { weight: "100g", price: 550.0 },
-          ],
-        },
-         {
-          id: "PINK CERTZ🫐",
-          flag: "🇺🇸",
-          name: "PINK CERTZ🫐 ",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇺🇸 Cali US",
-          image: "ProductBBZ.jpg",
-          video: "VideoBBZ.mp4",
-          description: `MEED SHELF PRENIUM🏆`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 150.0 },
-            { weight: "50g", price: 280.0 },
-            { weight: "100g", price: 550.0 },
-          ],
-        },
-         {
-          id: "BLUE BERRY ZANGRIA🪻",
-          flag: "🇺🇸",
-          name: "BLUE BERRY ZANGRIA🪻 ",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇺🇸 Cali US",
-          image: "ProductBZZ.jpg",
-          video: "VideoBZZ.mp4",
-          description: `MEED SHELF PRENIUM🏆`,
-          tarifs: [
-            { weight: "5g", price: 50.0 },
-            { weight: "10g", price: 90.0 },
-            { weight: "25g", price: 150.0 },
-            { weight: "50g", price: 280.0 },
-            { weight: "100g", price: 550.0 },
-          ],
-        },
-         
-      ],
-    },
-    {
-      id: "🇳🇱HOLLANDA GROW🇳🇱",
-      name: "🇳🇱HOLLANDA GROW🇳🇱",
-      type: "🇳🇱HOLLANDA GROW🇳🇱",
-      quality: "🇳🇱HOLLANDA GROW🇳🇱",
-      image: "CategCaliH.png", // Ton image de catégorie Weed
-
-      products: [
-         {
-          id: "AMNESIA HAZE🌱",
-          flag: "🇳🇱",
-          name: "AMNESIA HAZE🌱",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "🇳🇱Holland",
-          image: "ProductAH.jpg",
-          video: "VideoAH.mp4",
-          description: "AMNESIA HAZE 🌱 — une variété emblématique au savoir-faire ancien, pensée pour les palais raffinés. Un classique intemporel, puissant, riche en caractère et en authenticité. 🇳🇱",
-          tarifs: [
-            { weight: "5g", price: 40.0 },
-            { weight: "10g", price: 60.0 },
-            { weight: "25g", price: 120.0 },
-            { weight: "50g", price: 210.0 },
-            { weight: "100g", price: 400.0 },
-          ],
-        },
-      ],
-    },
-    {
-      id: "ZIP",
-      name: "❄️ ZIP",
-      type: "Zip",
-      quality: "❄️ Zip",
-      image: "CategZip.png",
-      products: [
-        {
-          id: " 🇧🇴🪽BOLIVIA 10🪽🇧🇴",
-          flag: "🇨🇴",
-          name: "🇧🇴🪽BOLIVIA 10🪽🇧🇴",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "❄️ Zip",
-          image: "ProductVIE.png",
-          video: "VideoVIE.mp4",
-          description: `TYPE : PUR 0,9💎
-
-Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminution temporaire de la fatigue.
-
-🔥BOMBA🔥`,
-          tarifs: [
-            { weight: "1b", price: 60.0 },
-            { weight: "3b", price: 120.0 },
-            { weight: "5b", price: 200.0 },
-            { weight: "10g", price: 280.0 },
-            { weight: "20g", price: 520.0 },
-          ],
-        },
-        {
-          id: " 🇨🇴CARO COLOMBIA ANJ🇨🇴",
-          flag: "🇨🇴",
-          name: "🇨🇴CARO COLOMBIA ANJ🇨🇴",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "❄️ Zip",
-          image: "ProductAN.png",
-          video: "VideoAN.mp4",
-          description: "TYPE : PUR 0,9💎 \n\n Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminution temporaire de la fatigue.",
-          tarifs: [
-            { weight: "1b", price: 60.0 },
-            { weight: "3b", price: 120.0 },
-            { weight: "5b", price: 200.0 },
-            { weight: "10g", price: 280.0 },
-            { weight: "20g", price: 520.0 },
-          ],
-        },
-        {
-          id: " ÉCAILLE🇨🇴",
-          flag: "🇨🇴",
-          name: "ÉCAILLE🇨🇴",
-          farm: "DexterSelection 🧤",
-          promoEligible: true,
-          type: "❄️ Zip",
-          image: "ProductEC.png",
-          video: "VideoEC.mov",
-          description: "🇨🇴CARO COLOMBIA ÉCAILLE🇨🇴 \n TYPE : PUR 0,9💎",
-          tarifs: [
-            { weight: "1b", price: 60.0 },
-            { weight: "3b", price: 120.0 },
-            { weight: "5b", price: 200.0 },
-            { weight: "10g", price: 280.0 },
-            { weight: "20g", price: 520.0 },
-          ],
-        },
-      ],
-    }
-
-    
-  ];
+  let appData = [];
 
   // --- VARIABLES D'ÉTAT ---
   let cart = [];
@@ -1061,6 +221,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
     const page = document.getElementById(pageId);
     if (page) {
       page.classList.add("active");
+      window.scrollTo(0,0);
     }
 
     // --- GESTION AUTOMATIQUE DES BOUTONS NAV ---
@@ -1132,7 +293,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       const category = appData.find((c) => c.id === currentCategoryId);
       const backButton = document.createElement("button");
       backButton.className = "back-to-categories-btn"; // CLASSE IMPORTANTE
-      backButton.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg> ${category.name}`;
+      backButton.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg> ${esc(category.name)}`;
       backButton.style.cssText = `
             border: none;
             color: white;
@@ -1172,7 +333,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       const category = appData.find((c) => c.id === currentCategoryId);
       const backButton = document.createElement("button");
       backButton.className = "back-to-categories-btn";
-      backButton.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg> ${category.name}`;
+      backButton.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg> ${esc(category.name)}`;
 
       backButton.style.cssText = `
             border: none;
@@ -1218,7 +379,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       backButton.innerHTML = `<svg width="24"
              height="24"
               viewBox="0 0 24 24"
-              ><path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>  ${farm.name}`;
+              ><path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>  ${esc(farm.name)}`;
       backButton.style.cssText = `
             border: none;
             color: white;
@@ -1286,7 +447,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
     farmFilter.innerHTML = uniqueFarms
       .map(
         (farm) =>
-          `<option value="${farm}">${farm === "all" ? "👨‍🌾  -  Toutes les farms" : farm}</option>`,
+          `<option value="${esc(farm)}">${farm === "all" ? "👨‍🌾  -  Toutes les farms" : esc(farm)}</option>`,
       )
       .join("");
 
@@ -1327,7 +488,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       card.dataset.categoryId = category.id;
 
       card.innerHTML = `
-                <img src="${category.image}" alt="${category.name}">
+                <img src="${esc(category.image)}" alt="${esc(category.name)}">
               
             `;
       productListContainer.appendChild(card);
@@ -1376,7 +537,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
             <div class="farm-btn-left">
                 
                 <div class="farm-btn-info">
-                    <span class="farm-btn-title">${farm.name}</span>
+                    <span class="farm-btn-title">${esc(farm.name)}</span>
                     <span class="farm-btn-subtitle">${farm.badgeText || countText}</span>
                 </div>
             </div>
@@ -1433,20 +594,20 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       if (product.clickable === false) card.classList.add("unclickable");
 
       let flagHTML = product.flag
-        ? `<span class="product-flag">${product.flag}</span>`
+        ? `<span class="product-flag">${esc(product.flag)}</span>`
         : "";
 
       // --- 2. LOGIQUE IMAGE (On affiche seulement si elle existe) ---
       let imgHTML = "";
       if (product.image && product.image !== "") {
-        imgHTML = `<img src="${product.image}" alt="${product.name}">`;
+        imgHTML = `<img src="${esc(product.image)}" alt="${esc(product.name)}">`;
       }
 
       card.innerHTML = `
             ${imgHTML}
             <div class="info">
-                <div class="name">${product.name} ${flagHTML}</div>
-                <div class="farm">${product.farm}</div> 
+                <div class="name">${esc(product.name)} ${flagHTML}</div>
+                <div class="farm">${esc(product.farm)}</div> 
                 <div class="price">${product.tarifs[0].price.toFixed(2)}€</div>
             </div>
         `;
@@ -1500,14 +661,14 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       }
 
       let flagHTML = product.flag
-        ? `<span class="product-flag">${product.flag}</span>`
+        ? `<span class="product-flag">${esc(product.flag)}</span>`
         : "";
 
       card.innerHTML = `
-                <img src="${product.image}" alt="${product.name}">
+                <img src="${esc(product.image)}" alt="${esc(product.name)}">
                 <div class="info">
-                    <div class="name">${product.name} ${flagHTML}</div>
-                    <div class="farm">${product.farm}</div>
+                    <div class="name">${esc(product.name)} ${flagHTML}</div>
+                    <div class="farm">${esc(product.farm)}</div>
                     <div class="price">${product.tarifs[0].price.toFixed(2)}€</div>
                 </div>
             `;
@@ -1517,6 +678,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
 
   // Affiche la page de détail d'un produit
   function renderProductPage(productId) {
+    productOnScreen = productId;
     const product = getProductById(productId);
     if (!product) return;
 
@@ -1540,7 +702,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       galleryHTML += mediaItems
         .map(
           (imgSrc) => `
-                <div class="gallery-item"><img src="${imgSrc}" alt="${product.name}"></div>
+                <div class="gallery-item"><img src="${esc(imgSrc)}" alt="${esc(product.name)}"></div>
             `,
         )
         .join("");
@@ -1549,11 +711,11 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
     // Vidéos
     if (product.videos && product.videos.length > 0) {
       hasMedia = true;
-      product.videos.forEach((videoSrc) => {
+      Array.from(new Set([product.video,...product.videos].filter(Boolean))).forEach((videoSrc) => {
         galleryHTML += `
                     <div class="gallery-item">
-                        <video controls playsinline poster="${product.image || ""}">
-                            <source src="${videoSrc}" type="video/mp4">
+                        <video controls preload="none" playsinline poster="${esc(product.image || "")}">
+                            <source src="${esc(videoSrc)}">
                         </video>
                     </div>`;
       });
@@ -1561,8 +723,8 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       hasMedia = true;
       galleryHTML += `
                 <div class="gallery-item">
-                    <video controls playsinline poster="${product.image || ""}">
-                        <source src="${product.video}" type="video/mp4">
+                    <video controls preload="none" playsinline poster="${esc(product.image || "")}">
+                        <source src="${esc(product.video)}">
                     </video>
                 </div>`;
     }
@@ -1575,8 +737,8 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       const links = product.packContents
         .map(
           (item) => `
-            <div class="pack-item-btn" data-target-id="${item.targetId}">
-                <span>${item.name}</span>
+            <div class="pack-item-btn" data-target-id="${esc(item.targetId)}">
+                <span>${esc(item.name)}</span>
                 <span class="pack-arrow">›</span>
             </div>
         `,
@@ -1596,17 +758,17 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
         .map(
           (jar, index) => `
                 <div class="variant-btn ${index === 0 ? "active " + jar.colorClass : ""}" 
-                     data-name="${jar.name} ${jar.emoji}" 
-                     data-color-class="${jar.colorClass}">
-                    <span class="emoji">${jar.emoji}</span>
-                    <span class="text">${jar.name}</span>
+                     data-name="${esc(jar.name)} ${esc(jar.emoji)}" 
+                     data-color-class="${esc(jar.colorClass)}">
+                    <span class="emoji">${esc(jar.emoji)}</span>
+                    <span class="text">${esc(jar.name)}</span>
                 </div>
             `,
         )
         .join("");
       variantsHTML = `<div class="variant-selector-container"><div class="variant-title">${product.variantTitle || "Choisir une option :"}</div><div class="variant-grid">${buttonsHTML}</div></div>`;
     } else if (product.options && product.options.length > 0) {
-      variantsHTML = `<div class="product-options-container" style="margin-bottom: 15px;"><label style="color: #8e8e93; font-size: 0.9rem; margin-bottom: 5px; display:block;">Choisir :</label><select id="product-variant-select" style="width: 100%; padding: 12px; border-radius: 8px; background: #2c2c2e; color: white; border: 1px solid #3a3a3c;">${product.options.map((opt) => `<option value="${opt}">${opt}</option>`).join("")}</select></div>`;
+      variantsHTML = `<div class="product-options-container" style="margin-bottom: 15px;"><label style="color: #8e8e93; font-size: 0.9rem; margin-bottom: 5px; display:block;">Choisir :</label><select id="product-variant-select" style="width: 100%; padding: 12px; border-radius: 8px; background: #2c2c2e; color: white; border: 1px solid #3a3a3c;">${product.options.map((opt) => `<option value="${esc(opt)}">${esc(opt)}</option>`).join("")}</select></div>`;
     }
 
     let tarifsHTML = product.tarifs
@@ -1619,12 +781,12 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
         return `
         <div class="tarif-item">
             <div class="box-tarif">
-                <div class="tarif-wieght">${tarif.weight}</div>
+                <div class="tarif-wieght">${esc(tarif.weight)}</div>
                 <div class="tarif-price" style="font-size: 20px;">
                     ${tarif.price.toFixed(2)}€ ${oldPriceHTML}
                 </div>
             </div>
-            <button class="add-to-cart-btn" data-product-id="${product.id}" data-weight="${tarif.weight}" data-price="${tarif.price}">
+            <button class="add-to-cart-btn" data-product-id="${esc(product.id)}" data-weight="${esc(tarif.weight)}" data-price="${tarif.price}">
                 <svg width="20" height="20"><use href="#icon-cart"/></svg>
             </button>
         </div>
@@ -1633,7 +795,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       .join("");
 
     let descriptionHTML = product.description
-      ? `<p class="product-description">${product.description.replace(/\n/g, "<br>")}</p>`
+      ? `<p class="product-description">${esc(product.description).replace(/\n/g, "<br>")}</p>`
       : "";
 
     const oldVideo = document.querySelector("#page-product .product-video");
@@ -1644,8 +806,8 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
             ${hasMedia ? `<div class="product-gallery-wrapper">${galleryHTML}</div>` : ""}
             ${hasMedia ? `<div class="gallery-counter">Swipe ➡️</div>` : ""}
             
-            <div class="name" style="margin-top: ${hasMedia ? "0" : "20px"}">${product.name}</div>
-            <div class="farm">${product.farm}</div>
+            <div class="name" style="margin-top: ${hasMedia ? "0" : "20px"}">${esc(product.name)}</div>
+            <div class="farm">${esc(product.farm)}</div>
             ${packLinksHTML} ${descriptionHTML}
                         ${variantsHTML}
             <h4 class="tarifs-title">💰 Tarifs disponibles :</h4>
@@ -1689,8 +851,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
           this.classList.add("active");
           this.classList.add(this.dataset.colorClass);
           updateCartButtonsColor(this.dataset.colorClass);
-          if (window.Telegram.WebApp.HapticFeedback)
-            window.Telegram.WebApp.HapticFeedback.selectionChanged();
+
         });
       });
     }
@@ -1710,17 +871,17 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       .map(
         (item) => `
             <div class="cart-item">
-                ${item.image ? `<img src="${item.image}" alt="${item.name}">` : ""}
+                ${item.image ? `<img src="${esc(item.image)}" alt="${esc(item.name)}">` : ""}
                 
                 <div class="item-details">
-                    <div class="name">${item.name}</div>
-                    <div class="gram" >${item.weight} - ${item.unitPrice.toFixed(2)}€</div>
+                    <div class="name">${esc(item.name)}</div>
+                    <div class="gram" >${esc(item.weight)} - ${item.unitPrice.toFixed(2)}€</div>
                     <div class="price">${item.totalPrice.toFixed(2)}€</div>
                 </div>
                 <div class="quantity-selector">
-                    <button class="quantity-btn" data-action="decrease" data-id="${item.id}">-</button>
+                    <button class="quantity-btn" data-action="decrease" data-id="${esc(item.id)}">-</button>
                     <span class="quantity">${item.quantity}</span>
-                    <button class="quantity-btn" data-action="increase" data-id="${item.id}">+</button>
+                    <button class="quantity-btn" data-action="increase" data-id="${esc(item.id)}">+</button>
                 </div>
             </div>
         `,
@@ -1776,11 +937,11 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       .map(
         (item, index) => `
          <div class="cart-item">
-            ${item.image ? `<img src="${item.image}" alt="${item.name}">` : ""}
+            ${item.image ? `<img src="${esc(item.image)}" alt="${esc(item.name)}">` : ""}
 
             <div class="item-details">
-                <div>${index + 1}. ${item.name}</div>
-                <div>Quantité: ${item.quantity}x ${item.weight}</div>
+                <div>${index + 1}. ${esc(item.name)}</div>
+                <div>Quantité: ${item.quantity}x ${esc(item.weight)}</div>
                 <div>Prix unitaire: ${item.unitPrice.toFixed(2)}€</div>
             </div>
         </div>
@@ -1858,7 +1019,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
     linksContainer.innerHTML = contactLinks
       .map(
         (link) => `
-        <a href="${link.url}" class="contact-link ${link.className}" target="_blank">
+        <a href="${link.url}" class="contact-link ${link.className}" target="_blank" rel="noopener noreferrer">
         
             <span>${link.text}</span>
         </a>
@@ -1901,7 +1062,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
     qualityFilter.innerHTML = qualities
       .map(
         (q) =>
-          `<option value="${q}">${q === "all" ? "SELECTION DU CHEF" : q}</option>`,
+          `<option value="${esc(q)}">${q === "all" ? "SELECTION DU CHEF" : esc(q)}</option>`,
       )
       .join("");
 
@@ -1913,7 +1074,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
     farmFilter.innerHTML = farms
       .map(
         (farm) =>
-          `<option value="${farm}">${farm === "all" ? "👨‍🌾  -  Toutes les farms" : farm}</option>`,
+          `<option value="${esc(farm)}">${farm === "all" ? "👨‍🌾  -  Toutes les farms" : esc(farm)}</option>`,
       )
       .join("");
 
@@ -1967,6 +1128,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       ? `${product.name} \n👉 ${variant}`
       : product.name;
 
+    if (!cart.length) basketChanged=false;
     if (existingItem) {
       existingItem.quantity++;
       existingItem.totalPrice = existingItem.quantity * existingItem.unitPrice;
@@ -1974,6 +1136,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       cart.push({
         id: cartItemId,
         productId: productId,
+        productVersion: product.version,
         name: displayName, // On utilise le nom avec la variante
         image: product.image,
         weight: weight,
@@ -1984,7 +1147,6 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       });
     }
     renderCart();
-    tg.HapticFeedback.notificationOccurred("success");
     showNotification("✅ Produit ajouté au panier !");
   }
   // updateQuantity (inchangé)
@@ -2082,7 +1244,6 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       navigator.clipboard.writeText(text).then(
         () => {
           showNotification("✅ Commande copiée ! Colle-la dans le chat.");
-          tg.HapticFeedback.notificationOccurred("success");
         },
         (err) => {
           showNotification("❌ Erreur en copiant le message");
@@ -2099,7 +1260,6 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       try {
         document.execCommand("copy");
         showNotification("✅ Commande copiée ! Colle-la dans le chat.");
-        tg.HapticFeedback.notificationOccurred("success");
       } catch (err) {
         showNotification("❌ Erreur en copiant le message");
       }
@@ -2107,7 +1267,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
     }
   }
 
-  // --- AVIS : API HTTPS, avis publics et dépôt authentifié Telegram ---
+  // --- AVIS : API locale du site et modération web ---
   const reviewApi = (document.querySelector('meta[name="reviews-api"]')?.content || '').trim().replace(/\/$/, '');
   const reviewForm = document.getElementById('review-form');
   const reviewSubmit = document.getElementById('review-submit');
@@ -2132,7 +1292,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
   });
 
   async function reviewRequest(query = '', options = {}) {
-    if (!reviewApi || !reviewApi.startsWith('https://') || reviewApi.includes('TON-DOMAINE')) {
+    if (!reviewApi.startsWith('https://')) {
       throw new Error('Le service des avis n’est pas encore configuré.');
     }
     const controller = new AbortController();
@@ -2189,10 +1349,6 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
     event.preventDefault();
     if (reviewSubmitting) return;
     reviewFormStatus.classList.remove('error');
-    if (!tg.initData) {
-      reviewFormStatus.textContent = 'Ouvre cette mini-app depuis Telegram pour laisser un avis.';
-      reviewFormStatus.classList.add('error'); return;
-    }
     if (!reviewRating) {
       reviewFormStatus.textContent = 'Sélectionne une note de 1 à 5.';
       reviewFormStatus.classList.add('error'); return;
@@ -2200,7 +1356,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
     reviewSubmitting = true; reviewSubmit.disabled = true;
     reviewFormStatus.textContent = 'Envoi en cours…';
     try {
-      await reviewRequest('', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ initData: tg.initData, nickname: document.getElementById('review-nickname').value.trim(), body: document.getElementById('review-body').value.trim(), rating: reviewRating }) });
+      await reviewRequest('', { method: 'POST', headers: {'Content-Type': 'application/json','X-Dexter':'site'}, body: JSON.stringify({ visitor:reviewVisitor(), website: document.getElementById('review-website').value, nickname: document.getElementById('review-nickname').value.trim(), body: document.getElementById('review-body').value.trim(), rating: reviewRating }) });
       reviewForm.reset(); reviewSetRating(0);
       reviewFormStatus.textContent = '✅ Avis envoyé ! Il est en attente de modération.';
     } catch (error) { reviewFormStatus.textContent = error.message; reviewFormStatus.classList.add('error'); }
@@ -2219,20 +1375,13 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
 
     modal.style.display = "flex";
     modalImg.src = imgElement.src;
-    tg.BackButton.show(); // Affiche le bouton retour natif
 
-    // Clic pour fermer
-    modal.onclick = function () {
-      modal.style.display = "none";
-      tg.BackButton.hide(); // Cache le bouton retour
-    };
 
-    // Gestion du bouton retour physique/natif Telegram
-    tg.onEvent("backButtonClicked", function () {
-      modal.style.display = "none";
-      tg.BackButton.hide();
-    });
+    modal.onclick = () => {modal.style.display = "none";};
   };
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape") document.getElementById("image-modal").style.display = "none";
+  });
   // --- GESTION DES ÉVÉNEMENTS ---
 
   // Clics sur la barre de navigation
@@ -2249,6 +1398,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       }
 
       if (pageId === "page-home") {
+        refreshCatalogue();
         currentView = "categories";
         currentCategoryId = null;
         // On reset TOUS les filtres
@@ -2387,13 +1537,11 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       const input = document.getElementById("promo-code-input");
       const code = input.value.toUpperCase(); // Mets en majuscule
 
-      if (validPromoCodes[code]) {
+      if (Object.prototype.hasOwnProperty.call(validPromoCodes,code)) {
         appliedPromo = code;
-        tg.HapticFeedback.notificationOccurred("success");
         showNotification("✅ Code promo appliqué !");
       } else {
         appliedPromo = null; // Reset au cas où
-        tg.HapticFeedback.notificationOccurred("error");
         showNotification("❌ Code promo invalide.");
       }
       renderConfirmation(); // Met à jour la page de confirmation
@@ -2474,7 +1622,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
 
     // Clic sur "Commander"
     if (target.closest("#checkout-button")) {
-      renderConfirmation();
+      if (await checkBasket()) renderConfirmation();
     }
 
     // Clic sur "Modifier"
@@ -2493,6 +1641,7 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
     }
     // Clic sur "Confirmer la commande" (VERSION WHATSAPP DIRECT)
     if (target.closest("#confirm-order-button")) {
+      if (!await checkBasket()) return;
       // 1. TON NUMÉRO WHATSAPP (Format international sans le +)
       const myPhoneNumber = "212704885528";
 
@@ -2506,19 +1655,94 @@ Effets : stimulation du système nerveux, euphorie, vigilance accrue et diminuti
       const whatsappUrl = `https://wa.me/${myPhoneNumber}?text=${encodedMessage}`;
 
       // 5. On ouvre WhatsApp
-      tg.openLink(whatsappUrl);
+      window.location.assign(whatsappUrl);
     }
   });
 
-  // --- INITIALISATION DE L'APP ---
-  function init() {
-    setTimeout(() => {
-      populateFilters();
-      renderHomePage(); // Affiche les catégories au début
-      updateCartCount();
-      showPage("page-home");
-    }, 1500);
+  // La base du site est la seule source du catalogue.
+  let loadedRevision = 0, pendingLoad = null, productOnScreen = null;
+  let basketChanged = false;
+  function refreshCatalogue() {
+    if (pendingLoad) return pendingLoad;
+    pendingLoad = (async () => {
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), 9500);
+      try {
+        const response = await fetch(publicApi+'?r=catalogue&depuis='+loadedRevision, {cache:'no-store',signal:abort.signal});
+        if (response.status===204) return true;
+        if (!response.ok) throw new Error('Catalogue indisponible');
+        const result = await response.json();
+        if (!Array.isArray(result.categories) || !result.revision) throw new Error('Catalogue incomplet');
+        if (result.revision === loadedRevision) return true;
+        const previous = getProductById(productOnScreen);
+        appData = result.categories;
+        for (const section of appData) for (const p of section.products) {
+          p.image=publicMedia(p.image);
+          p.video=publicMedia(p.video);
+          if(p.images)p.images=p.images.map(publicMedia);
+          if(p.videos)p.videos=p.videos.map(publicMedia);
+        }
+        if (!loadedRevision) populateFilters();
+        const before = cart.length;
+        cart = cart.filter(line => {
+          const p = getProductById(line.productId);
+          return p && p.version === line.productVersion &&
+            p.tarifs.some(t => t.weight===line.weight && t.price===line.unitPrice);
+        });
+        if (before !== cart.length) {
+          appliedPromo = null;
+          basketChanged = true;
+          renderCart();
+          if (document.getElementById('page-confirmation').classList.contains('active')) showPage('page-cart');
+          showNotification('Des articles modifiés ou retirés ont été enlevés du panier.');
+        }
+        renderHomePage();
+        updateCartCount();
+        if (document.getElementById('page-product').classList.contains('active')) {
+          const p = getProductById(productOnScreen);
+          if (!p) {
+            showPage('page-home');
+            showNotification('Cet article a été retiré de la vitrine.');
+          } else if (p.version !== previous?.version) renderProductPage(p.id);
+        }
+        loadedRevision = result.revision;
+        return true;
+      } catch {
+        if (!loadedRevision) productListContainer.innerHTML =
+          '<div class="no-results">Catalogue indisponible. <button id="retry-catalogue" class="review-secondary">Réessayer</button></div>';
+        return false;
+      } finally {
+        clearTimeout(timer);
+        pendingLoad = null;
+      }
+    })();
+    return pendingLoad;
   }
-
-  init();
+  async function checkBasket() {
+    const ready = await refreshCatalogue();
+    if (!ready) {
+      showNotification('Impossible de vérifier le panier. Réessaie dans un instant.');
+      return false;
+    }
+    if (basketChanged || !cart.length) {
+      basketChanged = false;
+      showPage('page-cart');
+      renderCart();
+      showNotification(cart.length ? 'Le panier a changé. Vérifie-le avant de continuer.' : 'Ton panier est vide.');
+      return false;
+    }
+    return true;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      refreshCatalogue();
+      if (document.querySelector('#page-avis.active')) loadReviews(false,true);
+    }
+  });
+  document.addEventListener('click', event => {
+    if (event.target.closest('#retry-catalogue')) refreshCatalogue();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) refreshCatalogue(); });
+  setInterval(() => { if (!document.hidden) refreshCatalogue(); },12000);
+  refreshCatalogue();
 });
