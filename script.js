@@ -487,10 +487,9 @@ if (promoPopupClose) {
       card.className = "category-card";
       card.dataset.categoryId = category.id;
 
-      card.innerHTML = `
-                <img src="${esc(category.image)}" alt="${esc(category.name)}">
-              
-            `;
+      card.innerHTML = category.image
+        ? `<img src="${esc(category.image)}" alt="${esc(category.name)}">`
+        : `<span class="missing-category">${esc(category.name)}</span>`;
       productListContainer.appendChild(card);
     });
   }
@@ -1039,6 +1038,7 @@ if (promoPopupClose) {
   }
 
   // --- MODIFIÉ : populateFilters ---
+  let filtersBound = false;
   function populateFilters() {
     const searchFilter = document.getElementById("search-filter");
     const qualityFilter = document.getElementById("quality-filter");
@@ -1066,6 +1066,9 @@ if (promoPopupClose) {
       )
       .join("");
 
+    qualityFilter.value = qualities.includes(currentFilters.quality) ? currentFilters.quality : "all";
+    currentFilters.quality = qualityFilter.value;
+
     // 3. On remplit le filtre FARM (Pour la page produits)
     // On récupère la propriété 'farm' de chaque produit
     const productFarms = allNestedProducts.map((p) => p.farm).filter((f) => f); // Garde seulement si une farm est définie
@@ -1078,7 +1081,12 @@ if (promoPopupClose) {
       )
       .join("");
 
-    // 4. Les écouteurs d'événements
+    farmFilter.value = farms.includes(currentFilters.farm) ? currentFilters.farm : "all";
+    currentFilters.farm = farmFilter.value;
+
+    // Attacher les écouteurs une seule fois malgré les mises à jour du catalogue.
+    if (filtersBound) return;
+    filtersBound = true;
     searchFilter.addEventListener("input", (e) => {
       currentFilters.searchTerm = e.target.value;
       renderHomePage();
@@ -1676,13 +1684,16 @@ if (promoPopupClose) {
         if (result.revision === loadedRevision) return true;
         const previous = getProductById(productOnScreen);
         appData = result.categories;
-        for (const section of appData) for (const p of section.products) {
-          p.image=publicMedia(p.image);
-          p.video=publicMedia(p.video);
-          if(p.images)p.images=p.images.map(publicMedia);
-          if(p.videos)p.videos=p.videos.map(publicMedia);
+        for (const section of appData) {
+          section.image=publicMedia(section.image);
+          for (const p of section.products) {
+            p.image=publicMedia(p.image);
+            p.video=publicMedia(p.video);
+            if(p.images)p.images=p.images.map(publicMedia);
+            if(p.videos)p.videos=p.videos.map(publicMedia);
+          }
         }
-        if (!loadedRevision) populateFilters();
+        populateFilters();
         const before = cart.length;
         cart = cart.filter(line => {
           const p = getProductById(line.productId);
